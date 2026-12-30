@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Checkout | SuLoria Online Store</title>
+  <meta name="description" content="Complete your SuLoria Online Store order with Cash on Delivery or Bank Transfer across all 25 districts of Sri Lanka.">
+  <link rel="icon" type="image/jpeg" href="/assets/logo/suloria-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body class="page-enter">
+  <div id="site-header-host"></div>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumbs"><a href="/index.html">Home</a> / <a href="/cart.html">Cart</a> / <span>Checkout</span></div>
+      <h1>Secure Checkout</h1>
+    </div>
+  </section>
+
+  <main class="section-sm">
+    <div class="container" id="checkout-wrapper">
+      <div class="two-col-summary">
+        <form id="checkout-form" class="card">
+          <h2 class="font-display" style="font-size:1.85rem;margin-bottom:20px;">Delivery Information (Sri Lanka)</h2>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input type="text" name="customer_name" class="form-control" required placeholder="e.g. Nethmi Jayawardena">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mobile Number *</label>
+              <input type="tel" name="customer_phone" class="form-control" required placeholder="077 123 4567">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <input type="email" name="customer_email" class="form-control" required placeholder="you@example.com">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Delivery Address *</label>
+            <input type="text" name="delivery_address" class="form-control" required placeholder="House No, Street, Apartment">
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">City / Town *</label>
+              <input type="text" name="city" class="form-control" required placeholder="e.g. Maharagama / Kandy">
+            </div>
+            <div class="form-group">
+              <label class="form-label">District *</label>
+              <select name="district" id="checkout-district" class="form-control" required></select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Postal Code</label>
+              <input type="text" name="postal_code" class="form-control" placeholder="e.g. 00700">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Order Notes (optional)</label>
+              <input type="text" name="order_notes" class="form-control" placeholder="Landmarks, delivery timing">
+            </div>
+          </div>
+
+          <h2 class="font-display" style="font-size:1.85rem;margin:24px 0 14px;">Payment Method</h2>
+
+          <label class="payment-option active">
+            <input type="radio" name="payment_method" value="cod" checked style="margin-top:4px;">
+            <div>
+              <strong>Cash on Delivery (COD)</strong>
+              <div style="font-size:0.84rem;color:var(--muted);">Pay in cash directly to our courier partner when your parcel arrives.</div>
+            </div>
+          </label>
+
+          <label class="payment-option">
+            <input type="radio" name="payment_method" value="bank_transfer" style="margin-top:4px;">
+            <div style="flex:1;">
+              <strong>Direct Bank Transfer</strong>
+              <div style="font-size:0.84rem;color:var(--muted);">Transfer via Sri Lankan online banking & share receipt on WhatsApp.</div>
+              <div class="bank-instructions" id="bank-transfer-info" style="display:none;"></div>
+            </div>
+          </label>
+
+          <div class="payment-option" style="opacity:0.62;cursor:not-allowed;" title="Ready for PayHere / Stripe merchant credentials">
+            <input type="radio" name="payment_method" value="online_gateway" disabled style="margin-top:4px;">
+            <div>
+              <strong>Credit / Debit Card Online Gateway (Coming Soon)</strong>
+              <div style="font-size:0.84rem;color:var(--muted);">Visa / Mastercard / LankaQR gateway integration slot prepared.</div>
+            </div>
+          </div>
+
+          <button type="submit" id="place-order-btn" class="btn btn-primary btn-block" style="margin-top:14px;">Place Order Securely</button>
+        </form>
+
+        <div class="card" id="checkout-summary-card" style="position:sticky;top:98px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/wishlist.js"></script>
+  <script src="/js/checkout.js"></script>
+</body>
+</html>

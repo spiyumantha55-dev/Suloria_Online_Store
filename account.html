@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account | SuLoria Online Store</title>
+  <meta name="description" content="Manage your SuLoria Online Store profile, delivery addresses, and order history.">
+  <link rel="icon" type="image/jpeg" href="/assets/logo/suloria-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body class="page-enter">
+  <div id="site-header-host"></div>
+
+  <section class="page-hero">
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+      <div>
+        <div class="breadcrumbs"><a href="/index.html">Home</a> / <span>My Account</span></div>
+        <h1 id="account-welcome-title">Customer Dashboard</h1>
+      </div>
+      <button type="button" id="logout-btn" class="btn btn-outline-light btn-sm">Sign Out</button>
+    </div>
+  </section>
+
+  <main class="section-sm">
+    <div class="container" id="account-root">
+      <div class="skeleton" style="height:320px;"></div>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/wishlist.js"></script>
+  <script>
+    document.addEventListener('suloria:ready', async () => {
+      const { api, formatLKR, escapeHtml, toast } = window.SuLoria;
+      const user = window.SuLoria.state.user;
+      const root = document.getElementById('account-root');
+
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      document.getElementById('account-welcome-title').textContent = `Welcome, ${user.full_name}`;
+      document.getElementById('logout-btn')?.addEventListener('click', async () => {
+        await api('/api/auth/logout', { method: 'POST' });
+        window.location.href = '/index.html';
+      });
+
+      async function renderAccount() {
+        const [{ orders }, { addresses }] = await Promise.all([
+          api('/api/orders/my'),
+          api('/api/customer/addresses')
+        ]);
+
+        root.innerHTML = `
+          <div class="two-col-summary" style="margin-bottom:32px;">
+            <div class="card">
+              <h2 class="font-display" style="font-size:1.75rem;margin-bottom:16px;">Order History (${orders.length})</h2>
+              ${orders.length ? orders.map((o) => `
+                <div style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-bottom:14px;">
+                  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+                    <div>
+                      <strong style="color:var(--burgundy);">${escapeHtml(o.order_number)}</strong>
+                      <div style="font-size:0.8rem;color:var(--muted);">${escapeHtml(String(o.created_at).slice(0, 16))} • ${escapeHtml(o.payment_method)}</div>
+                    </div>
+                    <div style="text-align:right;">
+                      <span class="badge badge-tag">${escapeHtml(o.order_status)}</span>
+                      <div style="font-weight:800;margin-top:4px;">${formatLKR(o.grand_total)}</div>
+                    </div>
+                  </div>
+                  <div style="font-size:0.86rem;color:var(--charcoal);border-top:1px solid var(--border);padding-top:10px;">
+                    ${(o.items || []).map((it) => `<div>• ${escapeHtml(it.product_name)} ×${it.quantity} — ${formatLKR(it.line_total)}</div>`).join('')}
+                  </div>
+                </div>
+              `).join('') : `<p style="color:var(--muted);">You haven't placed any orders yet. <a href="/shop.html" style="color:var(--burgundy);font-weight:700;">Start Shopping →</a></p>`}
+            </div>
+
+            <div style="display:grid;gap:24px;">
+              <div class="card">
+                <h3 class="font-display" style="font-size:1.6rem;margin-bottom:14px;">Profile Details</h3>
+                <form id="profile-form">
+                  <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" name="full_name" value="${escapeHtml(user.full_name)}" required></div>
+                  <div class="form-group"><label class="form-label">Email</label><input class="form-control" value="${escapeHtml(user.email)}" disabled></div>
+                  <div class="form-group"><label class="form-label">Mobile Number</label><input class="form-control" name="phone" value="${escapeHtml(user.phone || '')}"></div>
+                  <button type="submit" class="btn btn-primary btn-sm">Update Profile</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <h3 class="font-display" style="font-size:1.6rem;margin-bottom:14px;">Saved Addresses</h3>
+                ${addresses.map((a) => `
+                  <div style="padding:12px;background:var(--ivory);border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                    <div style="font-size:0.86rem;">
+                      <strong>${escapeHtml(a.label)}</strong> — ${escapeHtml(a.full_name)}<br>
+                      ${escapeHtml(a.address_line)}, ${escapeHtml(a.city)}, ${escapeHtml(a.district)}<br>
+                      ${escapeHtml(a.phone)}
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" data-del-addr="${a.id}">Remove</button>
+                  </div>
+                `).join('')}
+                <form id="address-form" style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px;">
+                  <div class="form-grid-2">
+                    <div class="form-group"><label class="form-label">Label</label><input class="form-control" name="label" value="Home" required></div>
+                    <div class="form-group"><label class="form-label">Recipient Name</label><input class="form-control" name="full_name" value="${escapeHtml(user.full_name)}" required></div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group"><label class="form-label">Mobile</label><input class="form-control" name="phone" required placeholder="077 123 4567"></div>
+                    <div class="form-group"><label class="form-label">District</label><input class="form-control" name="district" required placeholder="Colombo"></div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group"><label class="form-label">City</label><input class="form-control" name="city" required></div>
+                    <div class="form-group"><label class="form-label">Postal Code</label><input class="form-control" name="postal_code"></div>
+                  </div>
+                  <div class="form-group"><label class="form-label">Street Address</label><input class="form-control" name="address_line" required></div>
+                  <button type="submit" class="btn btn-gold btn-sm">Add Address</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('profile-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          try {
+            const res = await api('/api/auth/profile', { method: 'PUT', body: JSON.stringify(Object.fromEntries(fd)) });
+            toast(res.message, 'success');
+          } catch (err) { toast(err.message, 'error'); }
+        });
+
+        document.getElementById('address-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          try {
+            await api('/api/customer/addresses', { method: 'POST', body: JSON.stringify(Object.fromEntries(fd)) });
+            toast('Address added.', 'success');
+            renderAccount();
+          } catch (err) { toast(err.message, 'error'); }
+        });
+
+        root.querySelectorAll('[data-del-addr]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            await api(`/api/customer/addresses/${b.dataset.delAddr}`, { method: 'DELETE' });
+            toast('Address removed.');
+            renderAccount();
+          });
+        });
+      }
+
+      renderAccount();
+    });
+  </script>
+</body>
+</html>

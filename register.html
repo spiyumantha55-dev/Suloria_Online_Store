@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account | SuLoria Online Store</title>
+  <meta name="description" content="Register for a SuLoria Online Store account for faster Sri Lanka checkout, wishlist sync, and order tracking.">
+  <link rel="icon" type="image/jpeg" href="/assets/logo/suloria-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body class="page-enter">
+  <div id="site-header-host"></div>
+
+  <main class="section-sm">
+    <div class="container" style="max-width:500px;">
+      <div class="card" style="padding:36px;">
+        <span class="eyebrow">Join SuLoria</span>
+        <h1 class="font-display" style="font-size:2.3rem;margin-bottom:8px;">Create Your Account</h1>
+        <p style="color:var(--muted);font-size:0.9rem;margin-bottom:22px;">Enjoy saved Sri Lankan delivery addresses, wishlist sync, and complete order history.</p>
+
+        <form id="register-form">
+          <div class="form-group"><label class="form-label">Full Name *</label><input type="text" name="full_name" class="form-control" required placeholder="e.g. Kasun Perera"></div>
+          <div class="form-group"><label class="form-label">Email Address *</label><input type="email" name="email" class="form-control" required placeholder="you@example.com"></div>
+          <div class="form-group"><label class="form-label">Mobile Number</label><input type="tel" name="phone" class="form-control" placeholder="077 123 4567"></div>
+          <div class="form-group"><label class="form-label">Password (min 8 characters) *</label><input type="password" name="password" class="form-control" required minlength="8" placeholder="Create a strong password"></div>
+          <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+        </form>
+
+        <div style="text-align:center;margin-top:18px;font-size:0.88rem;">
+          Already have an account? <a href="/login.html" style="color:var(--burgundy);font-weight:700;">Sign In →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/wishlist.js"></script>
+  <script>
+    document.getElementById('register-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await window.SuLoria.api('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify(Object.fromEntries(fd))
+        });
+        window.SuLoria.toast('Account created! Welcome to SuLoria.', 'success');
+        window.location.href = '/account.html';
+      } catch (err) {
+        window.SuLoria.toast(err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>
